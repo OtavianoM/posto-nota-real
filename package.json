@@ -1,0 +1,19 @@
+{
+  "name": "posto-nota-real-pe",
+  "version": "1.0.0",
+  "description": "Posto Nota Real Pernambuco - Plataforma Independente de Auditoria e Pontuação de Postos de Combustíveis (0 a 10)",
+  "main": "server/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "dev:py": "python server/server.py",
+    "test:etl": "python data/anp_ingestion.py && python data/score_calculator.py"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

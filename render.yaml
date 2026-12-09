@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: posto-nota-real-sec-71f9e4
+    env: python
+    region: oregon
+    buildCommand: ""
+    startCommand: "python server/server.py"
+    envVars:
+      - key: PORT
+        value: 10000

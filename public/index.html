@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Posto Nota Real PE | Auditoria Independente de Postos de Gasolina</title>
+  <meta name="description" content="Plataforma de auditoria independente e confiável de postos de combustível em Pernambuco. Cruzamento entre dados do Google Maps e fiscalização oficial ANP, IPEM-PE e SEFAZ.">
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-container">
+      <div class="brand">
+        <span class="brand-icon">⛽</span>
+        <div class="brand-text">
+          <h1>POSTO NOTA REAL <span class="badge-pe">PERNAMBUCO</span></h1>
+          <p>Auditoria Independente ANP &bull; IPEM-PE &bull; Google Maps</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-locate-gps" class="btn btn-gps-header">🚗 Localizar Meu Carro GPS</button>
+        <div class="status-pill green">
+          <span class="dot"></span> Base Auditada (2026)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-stats">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total de Postos Mapeados</span>
+        <span class="stat-value" id="kpi-total-postos">--</span>
+        <span class="stat-sub">Mapeamento em PE</span>
+      </div>
+      <div class="stat-card success">
+        <span class="stat-label">Autorizados ANP</span>
+        <span class="stat-value" id="kpi-autorizados">--</span>
+        <span class="stat-sub">Licença Ativa</span>
+      </div>
+      <div class="stat-card danger">
+        <span class="stat-label">Interditados / Irregulares</span>
+        <span class="stat-value" id="kpi-interditados">--</span>
+        <span class="stat-sub">Adulteração / Fraude</span>
+      </div>
+      <div class="stat-card warning">
+        <span class="stat-label">Média do Score Estadual</span>
+        <span class="stat-value" id="kpi-media-score">-- <small>/10</small></span>
+        <span class="stat-sub">Score Isento 0 a 10</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="app-layout">
+    <aside class="sidebar">
+      <div class="filter-box">
+        <h3>🔍 Filtrar Postos em PE</h3>
+
+        <div class="form-group">
+          <label for="filter-municipio">Município em Pernambuco</label>
+          <select id="filter-municipio" class="form-select">
+            <option value="TODOS">Todos os Municípios</option>
+            <option value="Recife" selected>Recife</option>
+            <option value="Olinda">Olinda</option>
+            <option value="Jaboatão dos Guararapes">Jaboatão dos Guararapes</option>
+            <option value="Caruaru">Caruaru</option>
+            <option value="Petrolina">Petrolina</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-bandeira">Bandeira Comercial</label>
+          <select id="filter-bandeira" class="form-select">
+            <option value="TODAS">Todas as Bandeiras</option>
+            <option value="Shell">Shell</option>
+            <option value="Vibra">Vibra / Petrobras BR</option>
+            <option value="Ipiranga">Ipiranga</option>
+            <option value="Branca">Bandeira Branca</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-score">Pontuação Mínima (Nota Real)</label>
+          <select id="filter-score" class="form-select">
+            <option value="0">Qualquer Nota (0 a 10)</option>
+            <option value="8.0">Postos Confiáveis (&ge; 8.0)</option>
+            <option value="6.0">Postos Regulares (&ge; 6.0)</option>
+            <option value="0.1">Somente Postos com Alerta (&lt; 6.0)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="search-input">Buscar por Nome ou Endereço</label>
+          <input type="text" id="search-input" class="form-input" placeholder="Ex: Agamenon, Caxangá, Boa Viagem...">
+        </div>
+
+        <button id="btn-apply-filters" class="btn btn-primary" style="margin-bottom: 8px;">Atualizar Mapa & Lista</button>
+        <button id="btn-sidebar-gps" class="btn btn-gps">🚗 Postos Próximos do Meu Carro (GPS)</button>
+      </div>
+
+      <div class="legend-box">
+        <h4>Regra de Pontuação Nota Real (0 a 10)</h4>
+        <div class="legend-item">
+          <span class="badge score-green">8.5 - 10.0</span>
+          <span>🟢 Confiável e Aprovado ANP/IPEM</span>
+        </div>
+        <div class="legend-item">
+          <span class="badge score-yellow">6.0 - 8.4</span>
+          <span>🟡 Regular / Atenção Leve</span>
+        </div>
+        <div class="legend-item">
+          <span class="badge score-red">0.0 - 5.9</span>
+          <span>🔴 Risco / Autuado ou Interditado</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="content-view">
+      <div class="map-card">
+        <div class="map-header">
+          <div>
+            <h2>🗺️ Mapa de Confiabilidade em Pernambuco</h2>
+            <p style="font-size: 12px; color: var(--accent-blue); margin-top: 2px;">
+              💡 <strong>Dica:</strong> Ative o GPS ou <u>CLIQUE no mapa</u> para posicionar o seu carro 🚗 e listar todos os <strong>20 a 70 postos</strong> da região num raio de 5km!
+            </p>
+          </div>
+          <span class="map-sub" id="map-counter">Exibindo postos em PE</span>
+        </div>
+        <div id="map-container"></div>
+      </div>
+
+      <div class="cards-section">
+        <h2>📋 Ficha e Ranking dos Postos Auditados</h2>
+        <div class="cards-grid" id="postos-cards-grid">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modal-posto-detail">
+    <div class="modal-card">
+      <button class="modal-close" id="btn-close-modal">&times;</button>
+      <div id="modal-content">
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>⛽ <strong>Posto Nota Real Pernambuco</strong> &bull; Repositório Independente | Isenção Comercial Garantida via Dados Governamentais Abertos</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

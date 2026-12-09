@@ -1,0 +1,114 @@
+<mxfile host="app.diagrams.net" modified="2026-12-02T02:28:00.000Z" agent="ODIN-Architect" version="24.0.0">
+  <diagram id="posto-nota-real-arch" name="Arquitetura Posto Nota Real PE">
+    <mxGraphModel dx="1440" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Group: ETL / Data Pipeline -->
+        <mxCell id="grp_etl" value="1. PIPELINE ETL &amp; SCORING (data/ — Python 3)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="1300" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="fontes_gov" value="Fontes Oficiais Abertas&#xa;ANP (SIMP/Autuações)&#xa;IPEM-PE (Bombas) | SEFAZ-PE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="grp_etl">
+          <mxGeometry x="30" y="55" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="fontes_gmaps" value="Google Maps Places &amp; Resenhas&#xa;(Coordenadas + Comentários)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp_etl">
+          <mxGeometry x="30" y="140" width="220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="anp_etl" value="anp_ingestion.py&#xa;Carga &amp; Filtro por Município" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="grp_etl">
+          <mxGeometry x="320" y="55" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="gmaps_etl" value="gmaps_scraper.py&#xa;Match Haversine (&lt;100m)&#xa;+ NLP Sentimento/Alertas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="grp_etl">
+          <mxGeometry x="320" y="140" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="score_calc" value="score_calculator.py&#xa;Motor de Nota (0.0 a 10.0)&#xa;4 Pilares: ANP(6) + IPEM(2) + NLP(2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="grp_etl">
+          <mxGeometry x="600" y="90" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="dataset" value="data/seed_dataset.json&#xa;(Dataset Auditado PE)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" vertex="1" parent="grp_etl">
+          <mxGeometry x="920" y="85" width="170" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="aws_etl" value="Evolução AWS (Trilha 2):&#xa;EventBridge Cron ➔ Lambda Python&#xa;➔ S3 / DynamoDB" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="grp_etl">
+          <mxGeometry x="1120" y="90" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Group: Runtime Web & API -->
+        <mxCell id="grp_runtime" value="2. RUNTIME WEB SEPARADO: ANGULAR SPA (frontend/) + PYTHON REST API (server/)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="1300" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="usuario" value="Consumidor / Motorista (PE)&#xa;Browser Desktop &amp; Mobile" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="grp_runtime">
+          <mxGeometry x="30" y="95" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="Frontend Angular SPA (frontend/)&#xa;Standalone + Signals + Leaflet&#xa;Static Site Render / S3+CloudFront" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="grp_runtime">
+          <mxGeometry x="270" y="90" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="api_server" value="Backend REST API Python (server.py)&#xa;/api/postos | /nearby | /stats | CORS&#xa;Cache TTL 900s + Multi-Mirror Overpass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="grp_runtime">
+          <mxGeometry x="580" y="90" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="db_layer" value="Camada Geoespacial &amp; Auditoria&#xa;Snapshot Local OSM (pe_snapshot)&#xa;+ seed_dataset.json (ANP/IPEM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" vertex="1" parent="grp_runtime">
+          <mxGeometry x="910" y="90" width="230" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="deploy_target" value="Deploy Separado Render.com:&#xa;Static Site (Angular) ➔ Web Service (Python)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="grp_runtime">
+          <mxGeometry x="580" y="195" width="260" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Group: Gargalos & Riscos -->
+        <mxCell id="grp_risks" value="3. GARGALOS E PROBLEMAS MAPEADOS (GATE ANGULAR + API)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff0f0;strokeColor=#b85450;fontStyle=1;startSize=28;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="1300" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="1. Overpass 502 / Timeout&#xa;overpass-api.de falha em raios grandes&#xa;➔ Mitigar: Espelhos + Snapshot Local PE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_risks">
+          <mxGeometry x="25" y="45" width="235" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="2. CORS &amp; Cold Start (Separado)&#xa;Static Site Render ➔ API Free (30-60s)&#xa;➔ Mitigar: CORS + Estado Loading UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_risks">
+          <mxGeometry x="280" y="45" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="3. Leaflet no Ciclo Angular&#xa;DOM externo e memory leaks no mapa&#xa;➔ Mitigar: ngAfterViewInit + ngOnDestroy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_risks">
+          <mxGeometry x="540" y="45" width="230" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="4. Cobertura Seed (20 Postos)&#xa;OSM sem CNPJ/datas oficiais ANP&#xa;➔ Mitigar: ETL Aberto ANP + IPEM-PE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_risks">
+          <mxGeometry x="790" y="45" width="235" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="5. Duplicidade Node vs Python&#xa;db.js + server.py divergentes&#xa;➔ Mitigar: Python server.py como API única" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_risks">
+          <mxGeometry x="1045" y="45" width="230" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_etl" source="fontes_gov" target="anp_etl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_etl" source="fontes_gmaps" target="gmaps_etl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_etl" source="anp_etl" target="score_calc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_etl" source="gmaps_etl" target="score_calc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_etl" source="score_calc" target="dataset">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;dashed=1;html=1;" edge="1" parent="grp_etl" source="dataset" target="aws_etl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_runtime" source="usuario" target="frontend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="REST JSON" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_runtime" source="frontend" target="api_server">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="grp_runtime" source="api_server" target="db_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;dashed=1;html=1;" edge="1" parent="grp_runtime" source="api_server" target="deploy_target">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Cross-group edge: db_layer reads dataset -->
+        <mxCell id="e11" value="Lê JSON (readFileSync)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;fontStyle=1;" edge="1" parent="1" source="db_layer" target="dataset">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
